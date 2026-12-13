@@ -65,15 +65,17 @@ void removeDuplicateHashtags(vector<string>& hashtags)
 }
 
 // Split hashtags separated by commas or spaces
+
 vector<string> splitHashtags(string input)
 {
     vector<string> hashtags;
     string tag;
     stringstream ss(input);
 
-    while (getline(ss, tag, ','))
+    // Your original data uses semicolons
+    while (getline(ss, tag, ';'))
     {
-        // Remove leading/trailing spaces
+        // Remove leading and trailing spaces
         size_t start = tag.find_first_not_of(" \t");
         size_t end = tag.find_last_not_of(" \t");
 
@@ -90,6 +92,7 @@ vector<string> splitHashtags(string input)
 
     return hashtags;
 }
+
 
 // Read original CSV
 vector<Post> readCSV(string filename)
