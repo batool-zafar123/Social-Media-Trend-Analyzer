@@ -5,24 +5,10 @@
 #include <string>
 #include <vector>
 #include <ctime>
+#include "../include/Post.h"
+#include "../include/HashtagGraph.h"
 
 using namespace std;
-
-// Structure to store each post
-struct Post
-{
-    string id;
-    string user;
-    long long timestamp;
-    string datetime;
-    vector<string> hashtags;
-
-    int likes;
-    int comments;
-    int shares;
-    int engagement;
-};
-
 struct HashtagAnalytics
 {
     string hashtag;
@@ -38,7 +24,6 @@ struct HashtagAnalytics
     double avgShares = 0;
     double avgEngagement = 0;
 };
-
 // Convert Unix timestamp into readable date/time
 string convertTimestamp(long long timestamp)
 {
@@ -340,6 +325,17 @@ int main()
     }
 
     cout << "Total posts loaded: " << posts.size() << endl;
+    // Construct Post Graph
+PostGraph graph(posts.size());
+
+graph.buildGraph(posts);
+
+// Test BFS and DFS
+if (posts.size() > 0)
+{
+    graph.BFS(0);
+    graph.DFS(0);
+}
 
     // Generate output files
     generateCleanCSV(posts);
