@@ -157,7 +157,7 @@ vector<Post> readCSV(string filename)
 // Generate cleaned posts CSV
 void generateCleanCSV(vector<Post>& posts)
 {
-    ofstream file("../data/posts_clean.csv");
+    ofstream file("data/processed_data/posts_clean.csv");
 
     if (!file.is_open())
     {
@@ -196,7 +196,7 @@ void generateCleanCSV(vector<Post>& posts)
 // Generate post-hashtags CSV
 void generateHashtagCSV(vector<Post>& posts)
 {
-    ofstream file("../data/post_hashtags.csv");
+    ofstream file("data/processed_data/post_hashtags.csv");
 
     if (!file.is_open())
     {
@@ -282,7 +282,7 @@ void generateHashtagAnalyticsCSV(vector<Post>& posts)
     }
 
     // Write results to CSV
-    ofstream file("../data/hashtag_analytics.csv");
+    ofstream file("data/processed_data/hashtag_analytics.csv");
 
     if (!file.is_open())
     {
@@ -316,7 +316,7 @@ int main()
     vector<Post> posts;
 
     // Read original dataset
-    posts = readCSV("../data/posts.csv");
+   posts = readCSV("data/raw_data/posts.csv");
 
     if (posts.empty())
     {
@@ -325,10 +325,31 @@ int main()
     }
 
     cout << "Total posts loaded: " << posts.size() << endl;
+    int uniqueIDs = 0;
+
+for (int i = 0; i < posts.size(); i++)
+{
+    bool duplicate = false;
+
+    for (int j = 0; j < i; j++)
+    {
+        if (posts[i].id == posts[j].id)
+        {
+            duplicate = true;
+            break;
+        }
+    }
+
+    if (!duplicate)
+        uniqueIDs++;
+}
+
+cout << "Unique Post IDs: " << uniqueIDs << endl;
     // Construct Post Graph
 PostGraph graph(posts.size());
 
 graph.buildGraph(posts);
+graph.showTopConnectedPosts(posts, 10);
 
 // Test BFS and DFS
 if (posts.size() > 0)

@@ -1,4 +1,5 @@
 
+#include <algorithm>
 #include "Post.h"
 #ifndef POST_GRAPH_H
 #define POST_GRAPH_H
@@ -152,7 +153,36 @@ public:
 
         cout << endl;
     }
+void showTopConnectedPosts(vector<Post>& posts, int topN)
+{
+    vector<pair<int, int>> degreeList;
 
+    // Calculate degree of every post
+    for (int i = 0; i < nodes; i++)
+    {
+        int degree = adj[i].size();
+
+        degreeList.push_back({degree, i});
+    }
+
+    // Sort posts by degree (highest first)
+    sort(degreeList.begin(), degreeList.end(),
+         greater<pair<int, int>>());
+
+    cout << "\nTop " << topN << " Connected Posts:\n";
+
+    if (topN > nodes)
+        topN = nodes;
+
+    for (int i = 0; i < topN; i++)
+    {
+        int degree = degreeList[i].first;
+        int index = degreeList[i].second;
+
+        cout << "Post ID: " << posts[index].id
+             << " | Connections: " << degree << endl;
+    }
+}
     int getNodeCount()
     {
         return nodes;
