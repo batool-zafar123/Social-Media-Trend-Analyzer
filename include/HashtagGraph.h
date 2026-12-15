@@ -1,4 +1,4 @@
-
+#include <limits>
 #include <algorithm>
 #include "Post.h"
 #ifndef POST_GRAPH_H
@@ -182,6 +182,79 @@ void showTopConnectedPosts(vector<Post>& posts, int topN)
         cout << "Post ID: " << posts[index].id
              << " | Connections: " << degree << endl;
     }
+}
+void dijkstra(int start, int destination)
+{
+    if (start < 0 || start >= nodes ||
+        destination < 0 || destination >= nodes)
+        return;
+
+    vector<double> distance(nodes, numeric_limits<double>::max());
+    vector<int> parent(nodes, -1);
+    vector<bool> visited(nodes, false);
+
+    priority_queue<
+        pair<double, int>,
+        vector<pair<double, int>>,
+        greater<pair<double, int>>
+    > pq;
+
+    distance[start] = 0;
+    pq.push({0, start});
+
+    while (!pq.empty())
+    {
+        int current = pq.top().second;
+        pq.pop();
+
+        if (visited[current])
+            continue;
+
+        visited[current] = true;
+
+        for (int i = 0; i < adj[current].size(); i++)
+        {
+            int neighbour = adj[current][i].first;
+            int weight = adj[current][i].second;
+
+            double cost = 1.0 / weight;
+
+            if (distance[current] + cost < distance[neighbour])
+            {
+                distance[neighbour] = distance[current] + cost;
+                parent[neighbour] = current;
+
+                pq.push({distance[neighbour], neighbour});
+            }
+        }
+    }
+
+    if (distance[destination] == numeric_limits<double>::max())
+    {
+        cout << "\nNo path exists between these posts.\n";
+        return;
+    }
+
+    vector<int> path;
+    int current = destination;
+
+    while (current != -1)
+    {
+        path.push_back(current);
+        current = parent[current];
+    }
+
+    cout << "\nShortest path: ";
+
+    for (int i = path.size() - 1; i >= 0; i--)
+    {
+        cout << path[i];
+
+        if (i > 0)
+            cout << " -> ";
+    }
+
+    cout << "\nTotal path cost: " << distance[destination] << endl;
 }
     int getNodeCount()
     {

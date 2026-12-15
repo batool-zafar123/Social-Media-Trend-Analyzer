@@ -350,6 +350,7 @@ PostGraph graph(posts.size());
 
 graph.buildGraph(posts);
 graph.showTopConnectedPosts(posts, 10);
+graph.dijkstra(0, 10);
 
 // Test BFS and DFS
 if (posts.size() > 0)
