@@ -1,8 +1,9 @@
+#ifndef POST_GRAPH_H
+#define POST_GRAPH_H
+
 #include <limits>
 #include <algorithm>
 #include "Post.h"
-#ifndef POST_GRAPH_H
-#define POST_GRAPH_H
 
 #include <iostream>
 #include <vector>
