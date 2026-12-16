@@ -39,11 +39,11 @@ public:
         // Hashtag -> list of posts containing it
         unordered_map<string, vector<int>> hashtagPosts;
 
-        for (int i = 0; i < posts.size(); i++)
+        for (size_t i = 0; i < posts.size(); i++)
         {
-            for (int j = 0; j < posts[i].hashtags.size(); j++)
+            for (size_t j = 0; j < posts[i].hashtags.size(); j++)
             {
-                hashtagPosts[posts[i].hashtags[j]].push_back(i);
+                hashtagPosts[posts[i].hashtags[j]].push_back((int)i);
             }
         }
 
@@ -53,9 +53,9 @@ public:
         {
             vector<int>& list = it->second;
 
-            for (int i = 0; i < list.size(); i++)
+            for (size_t i = 0; i < list.size(); i++)
             {
-                for (int j = i + 1; j < list.size(); j++)
+                for (size_t j = i + 1; j < list.size(); j++)
                 {
                     int u = list[i];
                     int v = list[j];
@@ -83,7 +83,7 @@ public:
     }
 
     // Breadth First Search
-    void BFS(int start)
+    void BFS(int start, const vector<Post>& posts, int maxPrint = 25)
     {
         if (start < 0 || start >= nodes)
             return;
@@ -94,16 +94,19 @@ public:
         visited[start] = true;
         q.push(start);
 
-        cout << "\nBFS Traversal: ";
+        int visitedCount = 0;
+        cout << "\nBFS Traversal (first " << maxPrint << " posts): ";
 
         while (!q.empty())
         {
             int current = q.front();
             q.pop();
 
-            cout << current << " ";
+            if (visitedCount < maxPrint)
+                cout << posts[current].id << " ";
+            visitedCount++;
 
-            for (int i = 0; i < adj[current].size(); i++)
+            for (size_t i = 0; i < adj[current].size(); i++)
             {
                 int neighbour = adj[current][i].first;
 
@@ -115,11 +118,13 @@ public:
             }
         }
 
+        if (visitedCount > maxPrint)
+            cout << "... (total reachable: " << visitedCount << ")";
         cout << endl;
     }
 
     // Depth First Search
-    void DFS(int start)
+    void DFS(int start, const vector<Post>& posts, int maxPrint = 25)
     {
         if (start < 0 || start >= nodes)
             return;
@@ -129,7 +134,8 @@ public:
 
         st.push(start);
 
-        cout << "\nDFS Traversal: ";
+        int visitedCount = 0;
+        cout << "\nDFS Traversal (first " << maxPrint << " posts): ";
 
         while (!st.empty())
         {
@@ -141,9 +147,11 @@ public:
 
             visited[current] = true;
 
-            cout << current << " ";
+            if (visitedCount < maxPrint)
+                cout << posts[current].id << " ";
+            visitedCount++;
 
-            for (int i = adj[current].size() - 1; i >= 0; i--)
+            for (int i = (int)adj[current].size() - 1; i >= 0; i--)
             {
                 int neighbour = adj[current][i].first;
 
@@ -152,111 +160,120 @@ public:
             }
         }
 
+        if (visitedCount > maxPrint)
+            cout << "... (total reachable: " << visitedCount << ")";
         cout << endl;
     }
-void showTopConnectedPosts(vector<Post>& posts, int topN)
-{
-    vector<pair<int, int>> degreeList;
 
-    // Calculate degree of every post
-    for (int i = 0; i < nodes; i++)
+    void showTopConnectedPosts(vector<Post>& posts, int topN)
     {
-        int degree = adj[i].size();
-
-        degreeList.push_back({degree, i});
-    }
-
-    // Sort posts by degree (highest first)
-    sort(degreeList.begin(), degreeList.end(),
-         greater<pair<int, int>>());
-
-    cout << "\nTop " << topN << " Connected Posts:\n";
-
-    if (topN > nodes)
-        topN = nodes;
-
-    for (int i = 0; i < topN; i++)
-    {
-        int degree = degreeList[i].first;
-        int index = degreeList[i].second;
-
-        cout << "Post ID: " << posts[index].id
-             << " | Connections: " << degree << endl;
-    }
-}
-void dijkstra(int start, int destination)
-{
-    if (start < 0 || start >= nodes ||
-        destination < 0 || destination >= nodes)
-        return;
-
-    vector<double> distance(nodes, numeric_limits<double>::max());
-    vector<int> parent(nodes, -1);
-    vector<bool> visited(nodes, false);
-
-    priority_queue<
-        pair<double, int>,
-        vector<pair<double, int>>,
-        greater<pair<double, int>>
-    > pq;
-
-    distance[start] = 0;
-    pq.push({0, start});
-
-    while (!pq.empty())
-    {
-        int current = pq.top().second;
-        pq.pop();
-
-        if (visited[current])
-            continue;
-
-        visited[current] = true;
-
-        for (int i = 0; i < adj[current].size(); i++)
+        if (topN <= 0)
         {
-            int neighbour = adj[current][i].first;
-            int weight = adj[current][i].second;
+            cout << "Please enter a positive number." << endl;
+            return;
+        }
 
-            double cost = 1.0 / weight;
+        vector<pair<int, int>> degreeList;
 
-            if (distance[current] + cost < distance[neighbour])
-            {
-                distance[neighbour] = distance[current] + cost;
-                parent[neighbour] = current;
+        // Calculate degree of every post
+        for (int i = 0; i < nodes; i++)
+        {
+            int degree = (int)adj[i].size();
+            degreeList.push_back({degree, i});
+        }
 
-                pq.push({distance[neighbour], neighbour});
-            }
+        // Sort posts by degree (highest first)
+        sort(degreeList.begin(), degreeList.end(),
+             greater<pair<int, int>>());
+
+        if (topN > nodes)
+            topN = nodes;
+
+        cout << "\nTop " << topN << " Connected Posts:\n";
+
+        for (int i = 0; i < topN; i++)
+        {
+            int degree = degreeList[i].first;
+            int index = degreeList[i].second;
+
+            cout << "Post ID: " << posts[index].id
+                 << " | Connections: " << degree << endl;
         }
     }
 
-    if (distance[destination] == numeric_limits<double>::max())
+    void dijkstra(int start, int destination, const vector<Post>& posts)
     {
-        cout << "\nNo path exists between these posts.\n";
-        return;
+        if (start < 0 || start >= nodes ||
+            destination < 0 || destination >= nodes)
+            return;
+
+        vector<double> distance(nodes, numeric_limits<double>::max());
+        vector<int> parent(nodes, -1);
+        vector<bool> visited(nodes, false);
+
+        priority_queue<
+            pair<double, int>,
+            vector<pair<double, int>>,
+            greater<pair<double, int>>
+        > pq;
+
+        distance[start] = 0;
+        pq.push({0, start});
+
+        while (!pq.empty())
+        {
+            int current = pq.top().second;
+            pq.pop();
+
+            if (visited[current])
+                continue;
+
+            visited[current] = true;
+
+            for (size_t i = 0; i < adj[current].size(); i++)
+            {
+                int neighbour = adj[current][i].first;
+                int weight = adj[current][i].second;
+
+                double cost = 1.0 / weight;
+
+                if (distance[current] + cost < distance[neighbour])
+                {
+                    distance[neighbour] = distance[current] + cost;
+                    parent[neighbour] = current;
+
+                    pq.push({distance[neighbour], neighbour});
+                }
+            }
+        }
+
+        if (distance[destination] == numeric_limits<double>::max())
+        {
+            cout << "\nNo path exists between these posts.\n";
+            return;
+        }
+
+        vector<int> path;
+        int current = destination;
+
+        while (current != -1)
+        {
+            path.push_back(current);
+            current = parent[current];
+        }
+
+        cout << "\nShortest path: ";
+
+        for (int i = (int)path.size() - 1; i >= 0; i--)
+        {
+            cout << posts[path[i]].id;
+
+            if (i > 0)
+                cout << " -> ";
+        }
+
+        cout << "\nTotal path cost: " << distance[destination] << endl;
     }
-
-    vector<int> path;
-    int current = destination;
-
-    while (current != -1)
-    {
-        path.push_back(current);
-        current = parent[current];
-    }
-
-    cout << "\nShortest path: ";
-
-    for (int i = path.size() - 1; i >= 0; i--)
-    {
-        cout << path[i];
-
-        if (i > 0)
-            cout << " -> ";
-    }
-
-    cout << "\nTotal path cost: " << distance[destination] << endl;
-}
     int getNodeCount()
     {
         return nodes;

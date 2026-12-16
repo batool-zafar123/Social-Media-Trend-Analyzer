@@ -152,11 +152,26 @@ void printStats(const HashtagStats& h, int rank)
          << " | avg: " << h.avgEngagement << endl;
 }
 
+bool readInt(int& value)
+{
+    if (cin >> value)
+        return true;
+
+    cin.clear();
+    cin.ignore(10000, '\n');
+    return false;
+}
+
 void showTop(TrendAnalyzer& analyzer, SortKey key)
 {
     int k;
     cout << "How many hashtags? ";
-    cin >> k;
+    if (!readInt(k) || k <= 0)
+    {
+        cout << "Please enter a positive number." << endl;
+        return;
+    }
+
     vector<HashtagStats> top = analyzer.topK(k, key);
     for (int i = 0; i < (int)top.size(); i++)
         printStats(top[i], i + 1);
@@ -203,7 +218,7 @@ int main()
     PostGraph graph(posts.size());
     graph.buildGraph(posts);
 
-    int choice;
+    int choice = -1;
     do
     {
         cout << "\n===== Social Media Trend Analyzer =====\n"
@@ -218,7 +233,13 @@ int main()
              << "7. Most connected posts\n"
              << "8. Strongest path between two posts (Dijkstra)\n"
              << "0. Exit\nChoice: ";
-        cin >> choice;
+
+        if (!readInt(choice))
+        {
+            cout << "Invalid input. Please enter a number from 0 to 8." << endl;
+            choice = -1;
+            continue;
+        }
 
         if (choice == 1) showTop(analyzer, BY_ENGAGEMENT);
         else if (choice == 2) showTop(analyzer, BY_POSTS);
@@ -239,22 +260,30 @@ int main()
             int node = askPost(idIndex, "Start from post id: ");
             if (node >= 0)
             {
-                graph.BFS(node);
-                graph.DFS(node);
+                graph.BFS(node, posts);
+                graph.DFS(node, posts);
             }
         }
         else if (choice == 7)
         {
             int k;
             cout << "How many posts? ";
-            cin >> k;
+            if (!readInt(k) || k <= 0)
+            {
+                cout << "Please enter a positive number." << endl;
+                continue;
+            }
             graph.showTopConnectedPosts(posts, k);
         }
         else if (choice == 8)
         {
             int a = askPost(idIndex, "From post id: ");
             int b = (a >= 0) ? askPost(idIndex, "To post id: ") : -1;
-            if (a >= 0 && b >= 0) graph.dijkstra(a, b);
+            if (a >= 0 && b >= 0) graph.dijkstra(a, b, posts);
+        }
+        else if (choice != 0)
+        {
+            cout << "Invalid choice. Please enter a number from 0 to 8." << endl;
         }
     } while (choice != 0);
 

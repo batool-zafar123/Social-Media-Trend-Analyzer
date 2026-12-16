@@ -1,0 +1,12 @@
+# Compiled binaries and object files
+*.exe
+*.o
+*.out
+analyze
+analyze0
+trend
+
+# Editor and Python caches
+.vscode/
+__pycache__/
+.ipynb_checkpoints/
